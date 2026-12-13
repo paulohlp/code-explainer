@@ -11,8 +11,9 @@ Ao pedir para o agente explicar qualquer repositório ou pasta de código, a ski
 1. **Explicação didática ("Como a casa é dividida"):**
    - Analogia do mundo real adaptada ao projeto (ex.: smartphone + apps, restaurante + cozinha).
    - Cards coloridos para cada pasta/camada explicando *o que mora ali*, *por que existe* e *o que é manual vs. gerado automaticamente* (`.venv`, `node_modules`, `tests/`, etc.).
-2. **Diagrama visual SVG inline:**
+2. **Diagrama visual SVG interativo:**
    - Mapa limpo das camadas e setas indicando a direção real das dependências e a regra arquitetural do projeto.
+   - **Rastreamento interativo:** passar o mouse ou clicar em uma camada do SVG — ou clicar em qualquer passo do fluxo — destaca visualmente aquele caminho/setas e esmaece o resto (`Esc` limpa o destaque).
 3. **Fluxo principal aberto no código real (com fact-check):**
    - Passo a passo sequencial de ponta a ponta com `arquivo:linhas` reais validados automaticamente contra o repositório e trechos enxutos comentados de forma didática.
 4. **Convite para explorar outros fluxos:**
@@ -48,10 +49,10 @@ Depois de instalada, basta pedir ao agente no chat:
 
 ```text
 code-explainer/
-├── SKILL.md               # Instruções, procedimento e etapa de fact-check (v1.2.0)
+├── SKILL.md               # Instruções, procedimento e etapa de fact-check (v1.3.0)
 ├── README.md              # Documentação e guia de instalação
 ├── assets/
-│   └── template.html      # Esqueleto HTML/CSS autocontido reutilizável (zero CDN)
+│   └── template.html      # Esqueleto HTML/CSS/JS autocontido com rastreamento SVG (zero CDN)
 └── example-preview.png    # Mock visual da página HTML gerada
 ```
 
