@@ -6,15 +6,15 @@
 
 ## O que esta skill gera
 
-Ao pedir para o agente explicar qualquer repositório ou pasta de código, a skill lê os arquivos reais do projeto (zero chute) e gera um único arquivo `.html` **100% offline / sem CDNs externas**, contendo 4 seções fixas:
+Ao pedir para o agente explicar qualquer repositório ou pasta de código, a skill lê os arquivos reais do projeto (zero chute), preenche o template base autocontido (`assets/template.html`), executa um **fact-check automático** de todos os `arquivo:linhas` citados e gera um único arquivo `.html` **100% offline / sem CDNs externas**, contendo 4 seções fixas:
 
 1. **Explicação didática ("Como a casa é dividida"):**
    - Analogia do mundo real adaptada ao projeto (ex.: smartphone + apps, restaurante + cozinha).
    - Cards coloridos para cada pasta/camada explicando *o que mora ali*, *por que existe* e *o que é manual vs. gerado automaticamente* (`.venv`, `node_modules`, `tests/`, etc.).
 2. **Diagrama visual SVG inline:**
    - Mapa limpo das camadas e setas indicando a direção real das dependências e a regra arquitetural do projeto.
-3. **Fluxo principal aberto no código real:**
-   - Passo a passo sequencial de ponta a ponta com `arquivo:linhas` reais e trechos enxutos comentados de forma didática.
+3. **Fluxo principal aberto no código real (com fact-check):**
+   - Passo a passo sequencial de ponta a ponta com `arquivo:linhas` reais validados automaticamente contra o repositório e trechos enxutos comentados de forma didática.
 4. **Convite para explorar outros fluxos:**
    - Lista de 3 a 5 fluxos secundários reais do projeto — basta pedir para abrir qualquer um deles e a skill gera um novo HTML focado naquele fluxo.
 
@@ -48,9 +48,11 @@ Depois de instalada, basta pedir ao agente no chat:
 
 ```text
 code-explainer/
-├── SKILL.md             # Instruções e procedimento da skill
-├── README.md            # Documentação e guia de instalação
-└── example-preview.png  # Mock visual da página HTML gerada
+├── SKILL.md               # Instruções, procedimento e etapa de fact-check (v1.2.0)
+├── README.md              # Documentação e guia de instalação
+├── assets/
+│   └── template.html      # Esqueleto HTML/CSS autocontido reutilizável (zero CDN)
+└── example-preview.png    # Mock visual da página HTML gerada
 ```
 
 ## Licença
