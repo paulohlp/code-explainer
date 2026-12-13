@@ -8,8 +8,9 @@
 
 Ao pedir para o agente explicar qualquer repositório ou pasta de código, a skill lê o `README`, manifestos e arquivos reais do projeto (zero chute), preenche o template base autocontido (`assets/template.html`), executa um **fact-check automático** de todos os `arquivo:linhas` citados e gera um único arquivo `.html` **100% offline / sem CDNs externas**, contendo uma abertura clara de propósito + 4 seções fixas:
 
-0. **Visão geral ("O que é este projeto e para que serve"):**
+0. **Visão geral ("O que é este projeto e para que serve") + Navegação lateral fixa (TOC):**
    - Explica de forma concreta qual problema o software resolve, como o usuário interage com ele no dia a dia e quais são seus principais recursos reais — antes de mergulhar em pastas ou código.
+   - Índice lateral fixo com *scroll-spy* (que vira barra horizontal compacta em telas menores) para pular direto entre *Visão Geral*, *Pastas*, *Diagrama*, *Fluxo no Código* e *Outros Fluxos*.
 
 1. **Explicação didática ("Como a casa é dividida"):**
    - Analogia do mundo real adaptada ao projeto (ex.: smartphone + apps, restaurante + cozinha).
@@ -53,10 +54,10 @@ Depois de instalada, basta pedir ao agente no chat:
 
 ```text
 code-explainer/
-├── SKILL.md               # Instruções, procedimento e etapa de fact-check (v1.5.0)
+├── SKILL.md               # Instruções, procedimento e etapa de fact-check (v1.6.0)
 ├── README.md              # Documentação e guia de instalação
 ├── assets/
-│   └── template.html      # Esqueleto HTML/CSS/JS autocontido (visão geral, rastreamento SVG, zoom/tela cheia e tema)
+│   └── template.html      # Esqueleto HTML/CSS/JS autocontido (TOC fixo, visão geral, SVG interativo, zoom e tema)
 └── example-preview.png    # Mock visual da página HTML gerada
 ```
 
