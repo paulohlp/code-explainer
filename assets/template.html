@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Code Explainer — {{PROJECT_NAME}}</title>
   <!--
-    Template base autocontido da skill code-explainer (v1.4.0).
+    Template base autocontido da skill code-explainer (v1.5.0).
     Zero CDNs externas. Substitua todos os placeholders delimitados por chaves duplas antes de abrir:
-      - PROJECT_NAME       Nome curto do projeto
-      - PROJECT_SUBTITLE   Resumo de 1 linha do que o projeto faz
-      - GENERATED_AT       Data/hora da geração (ex.: 2026-12-13)
+      - PROJECT_NAME          Nome curto do projeto
+      - PROJECT_SUBTITLE      Resumo direto de 1 linha do que o projeto faz
+      - PROJECT_OVERVIEW_HTML Bloco didático "O que é este projeto e para que serve" (propósito real, como o usuário usa no dia a dia e principais recursos)
+      - GENERATED_AT          Data/hora da geração (ex.: 2026-12-13)
       - FACT_CHECK_BADGE   Resumo do fact-check (ex.: Fact-check OK · 5/5 referências válidas)
       - ANALOGY_HTML       Bloco de texto da analogia do mundo real
       - FOLDER_CARDS_HTML  Cards .folder-card (.layer-entry, .layer-core, .layer-modules, .layer-adapters, .layer-ui, .layer-aux)
@@ -201,6 +202,60 @@
       font-size: 1.02rem;
       color: var(--text-muted);
       max-width: 78ch;
+    }
+
+    /* Project overview card (O que é e para que serve) */
+    .project-overview {
+      margin-top: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-sky);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .overview-block h2,
+    .overview-block h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-sky);
+      margin-bottom: 0.35rem;
+    }
+
+    .overview-block p {
+      font-size: 0.94rem;
+      color: var(--text);
+      max-width: none;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.35rem;
+    }
+
+    .feature-pill {
+      font-size: 0.82rem;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 0.25rem 0.65rem;
+    }
+
+    .feature-pill strong {
+      color: var(--text-strong);
     }
 
     /* Sections */
@@ -750,7 +805,7 @@
         <span>Code Explainer</span>
       </div>
       <div class="meta-badges">
-        <span class="pill">v1.4.0</span>
+        <span class="pill">v1.5.0</span>
         <span class="pill">{{GENERATED_AT}}</span>
         <span class="pill pill-verified">{{FACT_CHECK_BADGE}}</span>
         <button type="button" class="theme-btn" id="theme-toggle-btn" aria-label="Alternar tema claro e escuro">☀️ Tema Claro</button>
@@ -760,6 +815,9 @@
     <div class="hero">
       <h1>{{PROJECT_NAME}}</h1>
       <p>{{PROJECT_SUBTITLE}}</p>
+      <div class="project-overview">
+        {{PROJECT_OVERVIEW_HTML}}
+      </div>
     </div>
 
     <!-- SEÇÃO 1 -->
