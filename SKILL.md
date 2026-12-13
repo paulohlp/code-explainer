@@ -1,18 +1,18 @@
 ---
-name: code-explainer-paulo
-description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida com explicação em texto (com analogia do mundo real), diagrama visual SVG das pastas/ligações, passo a passo do fluxo principal no código real (com arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no Chromium.
-version: "1.0.0"
+name: code-explainer
+description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida com explicação em texto (com analogia do mundo real), diagrama visual SVG das pastas/ligações, passo a passo do fluxo principal no código real (com arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
+version: "1.1.0"
 created_at: "2026-12-13"
 ---
 
-# Code Explainer Paulo
+# Code Explainer
 
 Skill didática para explicar qualquer projeto ou base de código de forma visual, acessível para quem está aprendendo e 100% fundamentada no código real.
 
 ## Quando usar
 
 Ative esta skill sempre que o usuário pedir para:
-- Entender a arquitetura, estrutura de pastas ou organização de um projeto ("explique esse código", "me explica as pastas", "como esse projeto funciona", "use code-explainer-paulo").
+- Entender a arquitetura, estrutura de pastas ou organização de um projeto ("explique esse código", "me explica as pastas", "como esse projeto funciona", "use code-explainer").
 - Visualizar um diagrama das camadas/pastas e acompanhar um fluxo real passo a passo no código.
 - Explorar um fluxo secundário específico de um projeto já explicado anteriormente.
 
@@ -21,11 +21,7 @@ Ative esta skill sempre que o usuário pedir para:
 1. **Zero chute — leia o código real primeiro:** antes de escrever qualquer explicação ou diagrama, inspecione a árvore real de diretórios, o ponto de entrada (`main`/`app`/`index`) e as linhas exatas dos arquivos envolvidos no fluxo principal.
 2. **Linguagem didática e sem jargão solto:** escreva em **português claro**, como para alguém que está aprendendo programação/arquitetura. Sempre que usar um termo técnico (ex.: *callback*, *snapshot*, *adapter*, *event loop*, `.venv`), traduza imediatamente com uma frase simples ou analogia.
 3. **Tudo dentro do HTML:** o texto didático completo (analogia do mundo real, o que cada pasta faz, por que existe, como as pastas são criadas e qual a regra das ligações) **DEVE estar dentro do próprio HTML gerado**, junto com o diagrama SVG e o passo a passo no código — nunca deixe a explicação só no chat.
-4. **Sempre abra no Chromium corretamente:** use obrigatoriamente:
-   ```bash
-   setsid -f chromium <caminho_absoluto_do_html> >/dev/null 2>&1
-   ```
-   Nunca use `xdg-open ... &`.
+4. **Sempre abra no navegador corretamente:** no Linux, use `setsid -f chromium <caminho_absoluto_do_html> >/dev/null 2>&1` (ou `open` no macOS / `start` no Windows). Nunca use `xdg-open ... &` em subshell.
 5. **Sempre indique outros fluxos:** ao concluir, mostre (tanto no rodapé do HTML quanto na resposta do chat) outros **3 a 5 fluxos reais** que existem naquele projeto e pergunte se o usuário quer abrir algum deles da mesma forma.
 
 ## Procedimento Passo a Passo
@@ -70,11 +66,8 @@ O HTML **deve ser autocontido** (CSS inline, SVG inline, zero CDN externa, tema 
 4. **Seção 4 — Outros Fluxos que Você Pode Explorar:**
    - Lista de **3 a 5 outros fluxos reais** identificados no projeto, cada um com uma descrição de 1 linha, avisando: *"Peça para abrir qualquer um destes fluxos e eu gero o passo a passo completo no mesmo formato!"*
 
-### Passo 3 — Abrir no Chromium e responder ao usuário
-1. Abra o arquivo HTML no navegador:
-   ```bash
-   setsid -f chromium <caminho_absoluto_do_html> >/dev/null 2>&1
-   ```
+### Passo 3 — Abrir no navegador e responder ao usuário
+1. Abra o arquivo HTML no navegador.
 2. Na resposta do chat:
    - Forneça o link clicável `file://` para o HTML gerado e para os arquivos reais do fluxo aberto.
    - Faça um resumo super conciso (3–5 linhas) do fluxo principal aberto.
@@ -83,4 +76,4 @@ O HTML **deve ser autocontido** (CSS inline, SVG inline, zero CDN externa, tema 
 ## Modo "Abrir Outro Fluxo"
 Se o usuário responder escolhendo um dos fluxos secundários sugeridos:
 - Leia as linhas reais daquele fluxo específico no código;
-- Gere um novo HTML focado naquele fluxo (mantendo o mini-diagrama de contexto + passo a passo real no código + sugestão dos fluxos restantes) e abra no Chromium.
+- Gere um novo HTML focado naquele fluxo (mantendo o mini-diagrama de contexto + passo a passo real no código + sugestão dos fluxos restantes) e abra no navegador.
