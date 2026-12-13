@@ -1,7 +1,7 @@
 ---
 name: code-explainer
-description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida com explicação em texto (com analogia do mundo real), diagrama visual SVG das pastas/ligações, passo a passo do fluxo principal no código real (com arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
-version: "1.1.0"
+description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida a partir de um template base com explicação em texto (com analogia do mundo real), diagrama visual SVG das pastas/ligações, passo a passo do fluxo principal no código real (com fact-check automático de arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
+version: "1.2.0"
 created_at: "2026-12-13"
 ---
 
@@ -20,9 +20,11 @@ Ative esta skill sempre que o usuário pedir para:
 
 1. **Zero chute — leia o código real primeiro:** antes de escrever qualquer explicação ou diagrama, inspecione a árvore real de diretórios, o ponto de entrada (`main`/`app`/`index`) e as linhas exatas dos arquivos envolvidos no fluxo principal.
 2. **Linguagem didática e sem jargão solto:** escreva em **português claro**, como para alguém que está aprendendo programação/arquitetura. Sempre que usar um termo técnico (ex.: *callback*, *snapshot*, *adapter*, *event loop*, `.venv`), traduza imediatamente com uma frase simples ou analogia.
-3. **Tudo dentro do HTML:** o texto didático completo (analogia do mundo real, o que cada pasta faz, por que existe, como as pastas são criadas e qual a regra das ligações) **DEVE estar dentro do próprio HTML gerado**, junto com o diagrama SVG e o passo a passo no código — nunca deixe a explicação só no chat.
-4. **Sempre abra no navegador corretamente:** no Linux, use `setsid -f chromium <caminho_absoluto_do_html> >/dev/null 2>&1` (ou `open` no macOS / `start` no Windows). Nunca use `xdg-open ... &` em subshell.
-5. **Sempre indique outros fluxos:** ao concluir, mostre (tanto no rodapé do HTML quanto na resposta do chat) outros **3 a 5 fluxos reais** que existem naquele projeto e pergunte se o usuário quer abrir algum deles da mesma forma.
+3. **Use o template base (`assets/template.html`):** parta sempre do esqueleto autocontido em `assets/template.html` (CSS inline, tema escuro confortável, classes semânticas por camada e zero CDN externa) para economizar tokens e garantir consistência visual.
+4. **Tudo dentro do HTML:** o texto didático completo (analogia do mundo real, o que cada pasta faz, por que existe, como as pastas são criadas e qual a regra das ligações) **DEVE estar dentro do próprio HTML gerado**, junto com o diagrama SVG e o passo a passo no código — nunca deixe a explicação só no chat.
+5. **Fact-check obrigatório antes de abrir:** valide **100% dos `arquivo:linhas`** citados no HTML contra os arquivos reais do projeto antes de finalizar e abrir o arquivo no navegador.
+6. **Sempre abra no navegador corretamente:** no Linux, use `setsid -f chromium <caminho_absoluto_do_html> >/dev/null 2>&1` (ou `open` no macOS / `start` no Windows). Nunca use `xdg-open ... &` em subshell.
+7. **Sempre indique outros fluxos:** ao concluir, mostre (tanto no rodapé do HTML quanto na resposta do chat) outros **3 a 5 fluxos reais** que existem naquele projeto e pergunte se o usuário quer abrir algum deles da mesma forma.
 
 ## Procedimento Passo a Passo
 
@@ -36,44 +38,86 @@ Ative esta skill sempre que o usuário pedir para:
    - **3 a 5 fluxos secundários reais** que o usuário pode querer explorar depois (ex.: salvar configuração, autenticação, tratamento de erro/reconexão, tarefas em segundo plano, integrações externas).
 3. Leia os trechos exatos do código (anotando `arquivo:linha_inicial-linha_final`) para cada passo do fluxo escolhido.
 
-### Passo 2 — Gerar a página HTML autocontida
-Salve o HTML em `<artifactDir>/code_explainer_<nome_do_projeto>.html` (ou, se não houver diretório de artefatos, em `/tmp/code_explainer_<nome_do_projeto>.html`).
+### Passo 2 — Gerar a página HTML autocontida a partir do template base
+1. Leia o template base em `assets/template.html` (no mesmo diretório desta skill).
+2. Substitua todos os placeholders `{{...}}` (não deixe nenhum `{{...}}` sobrando no arquivo final) e salve o HTML em `<artifactDir>/code_explainer_<nome_do_projeto>.html` (ou, se não houver diretório de artefatos, em `/tmp/code_explainer_<nome_do_projeto>.html`).
+3. Use as classes semânticas de camada já definidas no template (`layer-entry`, `layer-core`, `layer-modules`, `layer-adapters`, `layer-ui`, `layer-aux`) e os spans de destaque de código (`.kw`, `.fn`, `.str`, `.num`, `.cm`, `.var`) para manter consistência visual sem reescrever o CSS.
 
-O HTML **deve ser autocontido** (CSS inline, SVG inline, zero CDN externa, tema escuro confortável `#0b1120` / `#111827` / `#0f172a` com cores distintas por camada) e conter **obrigatoriamente estas 4 seções nesta ordem**:
+O HTML final **deve continuar 100% autocontido** (zero CDN externa) e conter **obrigatoriamente estas 4 seções nesta ordem**:
 
-1. **Seção 1 — Como a casa é dividida (Explicação Didática):**
+1. **Seção 1 — Como a casa é dividida (`{{ANALOGY_HTML}}`, `{{FOLDER_CARDS_HTML}}`, `{{FOLDER_ORIGIN_HTML}}`):**
    - **Analogia do mundo real** que encaixe perfeitamente no projeto (ex.: smartphone + apps, restaurante + cozinha, empresa + setores).
-   - **Card para cada pasta principal** explicando:
+   - **Card `.folder-card` para cada pasta principal** explicando:
      - O que mora ali;
-     - **Por que** fica separado;
+     - **Por que** fica separado (`.folder-why`);
      - O papel do ponto de entrada ("Botão de Ligar").
    - **Como essas pastas são criadas:** deixar explícito o que foi organizado manualmente pelos desenvolvedores vs. o que é gerado automaticamente por ferramentas (`.venv`, `node_modules`, caches, `tests/`).
 
-2. **Seção 2 — Diagrama Visual (SVG inline):**
-   - Caixas coloridas representando o ponto de entrada, as pastas/camadas e o núcleo/base.
+2. **Seção 2 — Diagrama Visual (`{{SVG_DIAGRAM_HTML}}`, `{{GOLDEN_RULE_HTML}}`):**
+   - SVG inline com caixas coloridas representando o ponto de entrada, as pastas/camadas e o núcleo/base.
    - Setas com marcadores indicando a **direção real das dependências** (quem chama/conhece quem).
-   - Um banner de destaque explicando a **regra de ouro das ligações** daquele projeto e por que ela facilita manutenção e testes.
+   - Um banner `.golden-rule` explicando a **regra de ouro das ligações** daquele projeto e por que ela facilita manutenção e testes.
 
-3. **Seção 3 — Fluxo Principal Aberto Passo a Passo no Código Real:**
+3. **Seção 3 — Fluxo Principal Aberto Passo a Passo no Código Real (`{{FLOW_TITLE}}`, `{{FLOW_STEPS_HTML}}`):**
    - Título concreto descrevendo a ação do usuário (ex.: *"O que acontece quando você aperta a Tecla 1 (Pomodoro)?"*).
-   - De **4 a 6 passos sequenciais** ligados por setas (`▼`), cada um com:
-     - Borda colorida correspondente à pasta/camada onde o código roda;
+   - De **4 a 6 passos `.step-card` sequenciais** ligados por `<div class="step-arrow">▼</div>`, cada um com:
+     - Classe de camada correspondente à pasta onde o código roda (borda esquerda colorida);
      - Título curto em linguagem simples;
-     - Badge monospace com **`caminho/do/arquivo.ext:linhas`**;
+     - Badge `.file-badge` com **`caminho/relativo/do/arquivo.ext:linha_inicial-linha_final`** (ou `:linha`);
      - Explicação clara em 1–2 frases do que acontece ali;
-     - Bloco `<pre>` com o **trecho real e enxuto do código** (com comentários didáticos curtos e cores de destaque).
+     - Bloco `<pre><code>` com o **trecho real e enxuto do código** (com comentários didáticos curtos).
 
-4. **Seção 4 — Outros Fluxos que Você Pode Explorar:**
-   - Lista de **3 a 5 outros fluxos reais** identificados no projeto, cada um com uma descrição de 1 linha, avisando: *"Peça para abrir qualquer um destes fluxos e eu gero o passo a passo completo no mesmo formato!"*
+4. **Seção 4 — Outros Fluxos que Você Pode Explorar (`{{OTHER_FLOWS_HTML}}`):**
+   - Lista de **3 a 5 outros fluxos reais** (`.other-flow-item`) identificados no projeto, cada um com título e descrição de 1 linha.
 
-### Passo 3 — Abrir no navegador e responder ao usuário
+### Passo 3 — Fact-check obrigatório (antes de abrir no navegador)
+Antes de abrir o HTML ou responder ao usuário, valide o arquivo gerado contra o repositório real:
+
+1. **Verifique todos os badges `.file-badge` (`arquivo:linha` ou `arquivo:inicio-fim`):**
+   Execute uma checagem rápida a partir da raiz do projeto analisado para confirmar que cada arquivo existe, que o intervalo de linhas é válido e que nenhum `{{PLACEHOLDER}}` restou sem preencher:
+
+   ```bash
+   python3 -c '
+   import pathlib, re, sys
+   root = pathlib.Path(sys.argv[1])
+   html = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+   leftovers = re.findall(r"\{\{[A-Z0-9_]+\}\}", html)
+   assert not leftovers, f"Placeholders sobrando: {leftovers}"
+   refs = re.findall(r"class=\"file-badge\">([^<]+)</span>", html)
+   assert refs, "Nenhum .file-badge encontrado"
+   errors = []
+   for ref in refs:
+       m = re.match(r"^(.+):(\d+)(?:-(\d+))?$", ref.strip())
+       if not m:
+           errors.append(f"Formato inválido: {ref}")
+           continue
+       rel, start, end = m.group(1), int(m.group(2)), int(m.group(3) or m.group(2))
+       p = root / rel
+       if not p.is_file():
+           errors.append(f"Arquivo inexistente: {rel}")
+           continue
+       total = len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
+       if start < 1 or end < start or end > total:
+           errors.append(f"Linhas fora do intervalo ({total} linhas): {ref}")
+   assert not errors, "Fact-check falhou:\n" + "\n".join(errors)
+   print(f"OK: {len(refs)}/{len(refs)} referências válidas")
+   ' "<RAIZ_DO_PROJETO>" "<CAMINHO_DO_HTML>"
+   ```
+
+2. **Confira a fidelidade do conteúdo:**
+   - Confirme que cada `<pre><code>` corresponde de fato às linhas citadas naquele badge (sem inventar funções, rotas ou variáveis).
+   - Confirme que todas as pastas exibidas nos cards e no diagrama SVG existem de fato no projeto e que a direção das setas reflete os imports/chamadas reais.
+3. **Corrija qualquer divergência imediatamente** e rode a validação novamente até obter `OK: N/N referências válidas`. Preencha `{{FACT_CHECK_BADGE}}` com o resultado real (ex.: `Fact-check OK · 5/5 referências`).
+
+### Passo 4 — Abrir no navegador e responder ao usuário
 1. Abra o arquivo HTML no navegador.
 2. Na resposta do chat:
    - Forneça o link clicável `file://` para o HTML gerado e para os arquivos reais do fluxo aberto.
-   - Faça um resumo super conciso (3–5 linhas) do fluxo principal aberto.
+   - Faça um resumo super conciso (3–5 linhas) do fluxo principal aberto e informe o resultado do `fact-check` (`N/N referências válidas`).
    - Liste os **outros fluxos disponíveis** do projeto e pergunte qual deles o usuário quer abrir em seguida (ou se quer aprofundar algum passo específico).
 
 ## Modo "Abrir Outro Fluxo"
 Se o usuário responder escolhendo um dos fluxos secundários sugeridos:
 - Leia as linhas reais daquele fluxo específico no código;
-- Gere um novo HTML focado naquele fluxo (mantendo o mini-diagrama de contexto + passo a passo real no código + sugestão dos fluxos restantes) e abra no navegador.
+- Gere um novo HTML usando o mesmo `assets/template.html` focado naquele fluxo (mini-diagrama de contexto + passo a passo real no código + sugestão dos fluxos restantes);
+- Execute o **Passo 3 (Fact-check obrigatório)** e abra no navegador.
