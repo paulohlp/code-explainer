@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Explainer — {{PROJECT_NAME}}</title>
+  <!--
+    Template base autocontido da skill code-explainer (v1.2.0).
+    Zero CDNs externas. Substitua todos os placeholders delimitados por chaves duplas antes de abrir:
+      - PROJECT_NAME       Nome curto do projeto
+      - PROJECT_SUBTITLE   Resumo de 1 linha do que o projeto faz
+      - GENERATED_AT       Data/hora da geração (ex.: 2026-12-13)
+      - FACT_CHECK_BADGE   Resumo do fact-check (ex.: Fact-check OK · 5/5 referências válidas)
+      - ANALOGY_HTML       Bloco de texto da analogia do mundo real
+      - FOLDER_CARDS_HTML  Cards .folder-card (.layer-entry, .layer-core, .layer-modules, .layer-adapters, .layer-ui, .layer-aux)
+      - FOLDER_ORIGIN_HTML Explicação do que é manual vs. gerado automaticamente
+      - SVG_DIAGRAM_HTML   Elemento <svg ...>...</svg> inline
+      - GOLDEN_RULE_HTML   Regra de ouro das ligações / dependências
+      - FLOW_TITLE         Título concreto do fluxo principal
+      - FLOW_STEPS_HTML    Sequência de .step-card intercalados com <div class="step-arrow">▼</div>
+      - OTHER_FLOWS_HTML   Lista de 3 a 5 itens .other-flow-item
+  -->
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #0f172a;
+      --border: #1e293b;
+      --border-soft: #263348;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-sky: #38bdf8;
+      --accent-violet: #a78bfa;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-slate: #94a3b8;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      padding: 2rem 1.25rem 4rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-sky);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+    }
+
+    .pill-verified {
+      color: var(--accent-emerald);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .hero {
+      margin-bottom: 2.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero p {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 2.75rem;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 1rem;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-sky);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+
+    /* Analogy box */
+    .analogy-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(167, 139, 250, 0.06));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.25rem;
+      color: var(--text);
+    }
+
+    .analogy-box strong {
+      color: var(--accent-sky);
+    }
+
+    /* Folder cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--layer-color, var(--accent-sky));
+      border-radius: var(--radius);
+      padding: 1.05rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .folder-badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      color: var(--layer-color, var(--accent-sky));
+      background: color-mix(in srgb, var(--layer-color, var(--accent-sky)) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--layer-color, var(--accent-sky)) 35%, transparent);
+    }
+
+    .folder-card h3 {
+      font-size: 0.98rem;
+      color: #f8fafc;
+      margin-top: 0.15rem;
+    }
+
+    .folder-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .folder-why {
+      font-size: 0.84rem;
+      color: var(--text);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.7rem;
+      margin-top: auto;
+      border: 1px solid var(--border);
+    }
+
+    /* Layer semantic colors */
+    .layer-entry    { --layer-color: var(--accent-sky); }
+    .layer-core     { --layer-color: var(--accent-violet); }
+    .layer-modules  { --layer-color: var(--accent-emerald); }
+    .layer-adapters { --layer-color: var(--accent-amber); }
+    .layer-ui       { --layer-color: var(--accent-rose); }
+    .layer-aux      { --layer-color: var(--accent-slate); }
+
+    /* Folder origin callout */
+    .origin-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .origin-box strong {
+      color: #f8fafc;
+    }
+
+    .origin-box code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      color: var(--accent-sky);
+      border: 1px solid var(--border);
+    }
+
+    /* Diagram section */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .diagram-card svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .golden-rule {
+      background: rgba(167, 139, 250, 0.09);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .golden-rule strong {
+      color: var(--accent-violet);
+    }
+
+    /* Flow steps */
+    .flow-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--layer-color, var(--accent-sky));
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+    }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .step-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .step-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--layer-color, var(--accent-sky)) 18%, transparent);
+      color: var(--layer-color, var(--accent-sky));
+      border: 1px solid color-mix(in srgb, var(--layer-color, var(--accent-sky)) 40%, transparent);
+      flex-shrink: 0;
+    }
+
+    .step-header h3 {
+      font-size: 1rem;
+      color: #f8fafc;
+    }
+
+    .file-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--layer-color, var(--accent-sky));
+      border: 1px solid var(--border-soft);
+    }
+
+    .step-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .step-card pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* Syntax highlight helpers */
+    .kw  { color: #c084fc; font-weight: 600; }
+    .fn  { color: #38bdf8; }
+    .str { color: #34d399; }
+    .num { color: #fbbf24; }
+    .cm  { color: #64748b; font-style: italic; }
+    .var { color: #f8fafc; }
+
+    .step-arrow {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Other flows */
+    .other-flows-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .other-flow-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+    }
+
+    .other-flow-item h3 {
+      font-size: 0.95rem;
+      color: #f8fafc;
+      margin-bottom: 0.3rem;
+    }
+
+    .other-flow-item p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .cta-note {
+      background: var(--surface-alt);
+      border: 1px dashed var(--border-soft);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.15rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .cta-note strong {
+      color: var(--accent-sky);
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 1.25rem 0.9rem 3rem; }
+      .step-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Code Explainer</span>
+      </div>
+      <div class="meta-badges">
+        <span class="pill">v1.2.0</span>
+        <span class="pill">{{GENERATED_AT}}</span>
+        <span class="pill pill-verified">{{FACT_CHECK_BADGE}}</span>
+      </div>
+    </header>
+
+    <div class="hero">
+      <h1>{{PROJECT_NAME}}</h1>
+      <p>{{PROJECT_SUBTITLE}}</p>
+    </div>
+
+    <!-- SEÇÃO 1 -->
+    <section id="estrutura">
+      <h2 class="section-title">
+        <span class="section-num">1</span>
+        Como a casa é dividida
+      </h2>
+
+      <div class="analogy-box">
+        {{ANALOGY_HTML}}
+      </div>
+
+      <div class="cards-grid">
+        {{FOLDER_CARDS_HTML}}
+      </div>
+
+      <div class="origin-box">
+        {{FOLDER_ORIGIN_HTML}}
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2 -->
+    <section id="diagrama">
+      <h2 class="section-title">
+        <span class="section-num">2</span>
+        Diagrama Visual das Camadas e Ligações
+      </h2>
+
+      <div class="diagram-card">
+        {{SVG_DIAGRAM_HTML}}
+      </div>
+
+      <div class="golden-rule">
+        {{GOLDEN_RULE_HTML}}
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3 -->
+    <section id="fluxo">
+      <h2 class="section-title">
+        <span class="section-num">3</span>
+        Fluxo Principal no Código Real
+      </h2>
+      <p class="flow-subtitle">{{FLOW_TITLE}}</p>
+
+      <div class="steps-list">
+        {{FLOW_STEPS_HTML}}
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4 -->
+    <section id="outros-fluxos">
+      <h2 class="section-title">
+        <span class="section-num">4</span>
+        Outros Fluxos que Você Pode Explorar
+      </h2>
+
+      <div class="other-flows-grid">
+        {{OTHER_FLOWS_HTML}}
+      </div>
+
+      <div class="cta-note">
+        <strong>Quer abrir outro caminho?</strong> Peça no chat para abrir qualquer um destes fluxos e eu gero o passo a passo completo no código real no mesmo formato.
+      </div>
+    </section>
+
+    <footer>
+      <span>Gerado com Code Explainer · 100% offline e fundamentado no código real</span>
+      <span>{{FACT_CHECK_BADGE}}</span>
+    </footer>
+  </div>
+</body>
+</html>
