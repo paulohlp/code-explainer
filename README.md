@@ -14,6 +14,7 @@ Ao pedir para o agente explicar qualquer repositório ou pasta de código, a ski
 2. **Diagrama visual SVG interativo:**
    - Mapa limpo das camadas e setas indicando a direção real das dependências e a regra arquitetural do projeto.
    - **Rastreamento interativo:** passar o mouse ou clicar em uma camada do SVG — ou clicar em qualquer passo do fluxo — destaca visualmente aquele caminho/setas e esmaece o resto (`Esc` limpa o destaque).
+   - **Zoom, pan e tela cheia + Tema Claro/Escuro:** controles `− / 100% / + / Expandir` no diagrama (com suporte a arrastar e `Ctrl + scroll`), botão de alternar tema escuro/claro salvo no navegador e modo claro automático ao imprimir/salvar PDF.
 3. **Fluxo principal aberto no código real (com fact-check):**
    - Passo a passo sequencial de ponta a ponta com `arquivo:linhas` reais validados automaticamente contra o repositório e trechos enxutos comentados de forma didática.
 4. **Convite para explorar outros fluxos:**
@@ -49,10 +50,10 @@ Depois de instalada, basta pedir ao agente no chat:
 
 ```text
 code-explainer/
-├── SKILL.md               # Instruções, procedimento e etapa de fact-check (v1.3.0)
+├── SKILL.md               # Instruções, procedimento e etapa de fact-check (v1.4.0)
 ├── README.md              # Documentação e guia de instalação
 ├── assets/
-│   └── template.html      # Esqueleto HTML/CSS/JS autocontido com rastreamento SVG (zero CDN)
+│   └── template.html      # Esqueleto HTML/CSS/JS autocontido (rastreamento SVG, zoom/tela cheia e tema claro/escuro)
 └── example-preview.png    # Mock visual da página HTML gerada
 ```
 
