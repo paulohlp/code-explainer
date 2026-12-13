@@ -1,28 +1,28 @@
 ---
 name: code-explainer
-description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida a partir de um template base com explicação em texto (com analogia do mundo real), diagrama visual SVG das pastas/ligações, passo a passo do fluxo principal no código real (com fact-check automático de arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
-version: "1.2.0"
+description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida a partir de um template base com explicação em texto (com analogia do mundo real), diagrama visual SVG interativo com rastreamento de caminhos/camadas, passo a passo do fluxo principal no código real (com fact-check automático de arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
+version: "1.3.0"
 created_at: "2026-12-13"
 ---
 
 # Code Explainer
 
-Skill didática para explicar qualquer projeto ou base de código de forma visual, acessível para quem está aprendendo e 100% fundamentada no código real.
+Skill didática para explicar qualquer projeto ou base de código de forma visual, interativa, acessível para quem está aprendendo e 100% fundamentada no código real.
 
 ## Quando usar
 
 Ative esta skill sempre que o usuário pedir para:
 - Entender a arquitetura, estrutura de pastas ou organização de um projeto ("explique esse código", "me explica as pastas", "como esse projeto funciona", "use code-explainer").
-- Visualizar um diagrama das camadas/pastas e acompanhar um fluxo real passo a passo no código.
+- Visualizar um diagrama interativo das camadas/pastas e acompanhar um fluxo real passo a passo no código.
 - Explorar um fluxo secundário específico de um projeto já explicado anteriormente.
 
 ## Regras de Ouro
 
 1. **Zero chute — leia o código real primeiro:** antes de escrever qualquer explicação ou diagrama, inspecione a árvore real de diretórios, o ponto de entrada (`main`/`app`/`index`) e as linhas exatas dos arquivos envolvidos no fluxo principal.
 2. **Linguagem didática e sem jargão solto:** escreva em **português claro**, como para alguém que está aprendendo programação/arquitetura. Sempre que usar um termo técnico (ex.: *callback*, *snapshot*, *adapter*, *event loop*, `.venv`), traduza imediatamente com uma frase simples ou analogia.
-3. **Use o template base (`assets/template.html`):** parta sempre do esqueleto autocontido em `assets/template.html` (CSS inline, tema escuro confortável, classes semânticas por camada e zero CDN externa) para economizar tokens e garantir consistência visual.
-4. **Tudo dentro do HTML:** o texto didático completo (analogia do mundo real, o que cada pasta faz, por que existe, como as pastas são criadas e qual a regra das ligações) **DEVE estar dentro do próprio HTML gerado**, junto com o diagrama SVG e o passo a passo no código — nunca deixe a explicação só no chat.
-5. **Fact-check obrigatório antes de abrir:** valide **100% dos `arquivo:linhas`** citados no HTML contra os arquivos reais do projeto antes de finalizar e abrir o arquivo no navegador.
+3. **Use o template base (`assets/template.html`):** parta sempre do esqueleto autocontido em `assets/template.html` (CSS/JS inline, tema escuro confortável, classes semânticas por camada, rastreamento interativo no SVG e zero CDN externa) para economizar tokens e garantir consistência visual.
+4. **Tudo dentro do HTML:** o texto didático completo (analogia do mundo real, o que cada pasta faz, por que existe, como as pastas são criadas e qual a regra das ligações) **DEVE estar dentro do próprio HTML gerado**, junto com o diagrama SVG interativo e o passo a passo no código — nunca deixe a explicação só no chat.
+5. **Fact-check obrigatório antes de abrir:** valide **100% dos `arquivo:linhas`** citados no HTML (e o casamento dos `data-layer` entre diagrama e passos) contra os arquivos reais do projeto antes de finalizar e abrir o arquivo no navegador.
 6. **Sempre abra no navegador corretamente:** no Linux, use `setsid -f chromium <caminho_absoluto_do_html> >/dev/null 2>&1` (ou `open` no macOS / `start` no Windows). Nunca use `xdg-open ... &` em subshell.
 7. **Sempre indique outros fluxos:** ao concluir, mostre (tanto no rodapé do HTML quanto na resposta do chat) outros **3 a 5 fluxos reais** que existem naquele projeto e pergunte se o usuário quer abrir algum deles da mesma forma.
 
@@ -53,14 +53,18 @@ O HTML final **deve continuar 100% autocontido** (zero CDN externa) e conter **o
      - O papel do ponto de entrada ("Botão de Ligar").
    - **Como essas pastas são criadas:** deixar explícito o que foi organizado manualmente pelos desenvolvedores vs. o que é gerado automaticamente por ferramentas (`.venv`, `node_modules`, caches, `tests/`).
 
-2. **Seção 2 — Diagrama Visual (`{{SVG_DIAGRAM_HTML}}`, `{{GOLDEN_RULE_HTML}}`):**
+2. **Seção 2 — Diagrama Visual Interativo (`{{SVG_DIAGRAM_HTML}}`, `{{GOLDEN_RULE_HTML}}`):**
    - SVG inline com caixas coloridas representando o ponto de entrada, as pastas/camadas e o núcleo/base.
-   - Setas com marcadores indicando a **direção real das dependências** (quem chama/conhece quem).
+   - **Marcação para rastreamento interativo (obrigatória):**
+     - Envolva cada caixa de camada em `<g class="svg-node" data-layer="<id_da_camada>">...</g>` (ex.: `entry`, `adapters`, `core`, `modules`, `web`, `infra`).
+     - Envolva cada seta/rótulo de ligação em `<g class="svg-edge" data-from="<camada_origem>" data-to="<camada_destino>" data-steps="1,2">...</g>` (use `data-steps` com os números dos passos do fluxo que passam por aquela seta; deixe omitido ou vazio para ligações estruturais fora do fluxo aberto).
+     - Ao passar o mouse/clicar em uma camada ou clicar em um passo do fluxo, o script do template destaca aquele caminho/setas e esmaece o restante automaticamente.
    - Um banner `.golden-rule` explicando a **regra de ouro das ligações** daquele projeto e por que ela facilita manutenção e testes.
 
 3. **Seção 3 — Fluxo Principal Aberto Passo a Passo no Código Real (`{{FLOW_TITLE}}`, `{{FLOW_STEPS_HTML}}`):**
    - Título concreto descrevendo a ação do usuário (ex.: *"O que acontece quando você aperta a Tecla 1 (Pomodoro)?"*).
    - De **4 a 6 passos `.step-card` sequenciais** ligados por `<div class="step-arrow">▼</div>`, cada um com:
+     - Atributos **`data-step="<numero>"`**, **`data-layer="<id_da_camada>"`** (mesmo ID usado no `.svg-node`) e, opcionalmente, **`data-targets="<camadas_vizinhas>"`** (separadas por vírgula) para destacar a camada de destino no SVG ao clicar no passo;
      - Classe de camada correspondente à pasta onde o código roda (borda esquerda colorida);
      - Título curto em linguagem simples;
      - Badge `.file-badge` com **`caminho/relativo/do/arquivo.ext:linha_inicial-linha_final`** (ou `:linha`);
@@ -73,8 +77,8 @@ O HTML final **deve continuar 100% autocontido** (zero CDN externa) e conter **o
 ### Passo 3 — Fact-check obrigatório (antes de abrir no navegador)
 Antes de abrir o HTML ou responder ao usuário, valide o arquivo gerado contra o repositório real:
 
-1. **Verifique todos os badges `.file-badge` (`arquivo:linha` ou `arquivo:inicio-fim`):**
-   Execute uma checagem rápida a partir da raiz do projeto analisado para confirmar que cada arquivo existe, que o intervalo de linhas é válido e que nenhum `{{PLACEHOLDER}}` restou sem preencher:
+1. **Verifique todos os badges `.file-badge` (`arquivo:linha` ou `arquivo:inicio-fim`) e o casamento interativo do SVG:**
+   Execute uma checagem rápida a partir da raiz do projeto analisado para confirmar que cada arquivo existe, que o intervalo de linhas é válido, que nenhum `{{PLACEHOLDER}}` restou sem preencher e que todo `data-layer` usado nos passos existe no SVG:
 
    ```bash
    python3 -c '
@@ -99,8 +103,15 @@ Antes de abrir o HTML ou responder ao usuário, valide o arquivo gerado contra o
        total = len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
        if start < 1 or end < start or end > total:
            errors.append(f"Linhas fora do intervalo ({total} linhas): {ref}")
+   svg_layers = set(re.findall(r"class=\"svg-node\"[^>]*data-layer=\"([^\"]+)\"", html))
+   step_layers = set(re.findall(r"class=\"step-card[^\"]*\"[^>]*data-layer=\"([^\"]+)\"", html))
+   if not svg_layers:
+       errors.append("Nenhum .svg-node[data-layer] encontrado no diagrama SVG")
+   missing_layers = step_layers - svg_layers
+   if missing_layers:
+       errors.append(f"Camadas nos passos ausentes no SVG: {sorted(missing_layers)}")
    assert not errors, "Fact-check falhou:\n" + "\n".join(errors)
-   print(f"OK: {len(refs)}/{len(refs)} referências válidas")
+   print(f"OK: {len(refs)}/{len(refs)} referências válidas | {len(svg_layers)} camadas interativas no SVG")
    ' "<RAIZ_DO_PROJETO>" "<CAMINHO_DO_HTML>"
    ```
 
@@ -119,5 +130,5 @@ Antes de abrir o HTML ou responder ao usuário, valide o arquivo gerado contra o
 ## Modo "Abrir Outro Fluxo"
 Se o usuário responder escolhendo um dos fluxos secundários sugeridos:
 - Leia as linhas reais daquele fluxo específico no código;
-- Gere um novo HTML usando o mesmo `assets/template.html` focado naquele fluxo (mini-diagrama de contexto + passo a passo real no código + sugestão dos fluxos restantes);
+- Gere um novo HTML usando o mesmo `assets/template.html` focado naquele fluxo (mini-diagrama interativo de contexto + passo a passo real no código + sugestão dos fluxos restantes);
 - Execute o **Passo 3 (Fact-check obrigatório)** e abra no navegador.
