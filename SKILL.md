@@ -1,7 +1,7 @@
 ---
 name: code-explainer
-description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida a partir de um template base com explicação em texto (com analogia do mundo real), diagrama visual SVG interativo (rastreamento de caminhos/camadas, zoom, pan e tela cheia), alternância de tema escuro/claro, passo a passo do fluxo principal no código real (com fact-check automático de arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
-version: "1.4.0"
+description: Explica o propósito real, a arquitetura, a estrutura de pastas e os fluxos de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida a partir de um template base com visão geral clara ("O que é e para que serve"), explicação das pastas (com analogia do mundo real), diagrama visual SVG interativo (rastreamento de caminhos/camadas, zoom, pan e tela cheia), alternância de tema escuro/claro, passo a passo do fluxo principal no código real (com fact-check automático de arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
+version: "1.5.0"
 created_at: "2026-12-13"
 ---
 
@@ -29,21 +29,29 @@ Ative esta skill sempre que o usuário pedir para:
 ## Procedimento Passo a Passo
 
 ### Passo 1 — Inspecionar o projeto real
-1. Liste a árvore de pastas do projeto (ignorando `.git`, `node_modules`, `.venv`, `__pycache__`, `dist`, `build`).
-2. Identifique:
+1. **Leia primeiro o contexto e o propósito do projeto:** inspecione `README.md`, arquivos de manifesto (`pyproject.toml`, `package.json`, `Cargo.toml`, etc.) e a docstring do ponto de entrada para entender com precisão **o que o projeto é**, **qual problema real ele resolve**, **como uma pessoa usa no dia a dia** e quais são seus **recursos concretos**.
+2. Liste a árvore de pastas do projeto (ignorando `.git`, `node_modules`, `.venv`, `__pycache__`, `dist`, `build`).
+3. Identifique:
    - O **ponto de entrada** (onde o app liga e conecta as peças).
    - As **pastas/camadas principais** e a direção real das importações/dependências.
    - As **pastas auxiliares/automáticas** (ex.: `tests/`, `docs/`, `.venv/`, `node_modules/`, caches).
    - O **fluxo principal** (a jornada mais representativa do sistema, de ponta a ponta — ex.: "usuário aperta botão físico → ação executa → tela atualiza", ou "requisição HTTP chega → valida → salva no banco → responde").
    - **3 a 5 fluxos secundários reais** que o usuário pode querer explorar depois (ex.: salvar configuração, autenticação, tratamento de erro/reconexão, tarefas em segundo plano, integrações externas).
-3. Leia os trechos exatos do código (anotando `arquivo:linha_inicial-linha_final`) para cada passo do fluxo escolhido.
+4. Leia os trechos exatos do código (anotando `arquivo:linha_inicial-linha_final`) para cada passo do fluxo escolhido.
 
 ### Passo 2 — Gerar a página HTML autocontida a partir do template base
 1. Leia o template base em `assets/template.html` (no mesmo diretório desta skill).
 2. Substitua todos os placeholders `{{...}}` (não deixe nenhum `{{...}}` sobrando no arquivo final) e salve o HTML em `<artifactDir>/code_explainer_<nome_do_projeto>.html` (ou, se não houver diretório de artefatos, em `/tmp/code_explainer_<nome_do_projeto>.html`).
 3. Use as classes semânticas de camada já definidas no template (`layer-entry`, `layer-core`, `layer-modules`, `layer-adapters`, `layer-ui`, `layer-aux`) e os spans de destaque de código (`.kw`, `.fn`, `.str`, `.num`, `.cm`, `.var`) para manter consistência visual sem reescrever o CSS.
 
-O HTML final **deve continuar 100% autocontido** (zero CDN externa) e conter **obrigatoriamente estas 4 seções nesta ordem**:
+O HTML final **deve continuar 100% autocontido** (zero CDN externa) e conter **obrigatoriamente a abertura de propósito + estas 4 seções nesta ordem**:
+
+0. **Abertura — O que é este projeto e para que serve (`{{PROJECT_SUBTITLE}}` e `{{PROJECT_OVERVIEW_HTML}}`):**
+   - **Nunca use descrições genéricas de 1 frase** (como *"sistema modular em Python que gerencia eventos"*). Quem nunca viu o projeto precisa entender imediatamente o que ele faz na vida real antes de ver qualquer pasta.
+   - Preencha `{{PROJECT_OVERVIEW_HTML}}` usando `.overview-grid` + `.overview-block` + `.feature-pills` cobrindo 3 pontos concretos baseados no `README`/código real:
+     - **O que é e para que serve:** qual problema resolve na prática e por que existe (2–3 frases claras e diretas);
+     - **Como funciona no dia a dia:** como o usuário interage com ele (ex.: teclas/dials físicos + painel web, linha de comando, extensão de navegador, API);
+     - **O que ele já faz na prática (`.feature-pills`):** lista curta e fiel dos principais recursos/módulos reais encontrados no projeto.
 
 1. **Seção 1 — Como a casa é dividida (`{{ANALOGY_HTML}}`, `{{FOLDER_CARDS_HTML}}`, `{{FOLDER_ORIGIN_HTML}}`):**
    - **Analogia do mundo real** que encaixe perfeitamente no projeto (ex.: smartphone + apps, restaurante + cozinha, empresa + setores).
