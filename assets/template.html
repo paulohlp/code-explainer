@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Code Explainer — {{PROJECT_NAME}}</title>
   <!--
-    Template base autocontido da skill code-explainer (v1.3.0).
+    Template base autocontido da skill code-explainer (v1.4.0).
     Zero CDNs externas. Substitua todos os placeholders delimitados por chaves duplas antes de abrir:
       - PROJECT_NAME       Nome curto do projeto
       - PROJECT_SUBTITLE   Resumo de 1 linha do que o projeto faz
@@ -28,6 +28,7 @@
       --border: #1e293b;
       --border-soft: #263348;
       --text: #e2e8f0;
+      --text-strong: #f8fafc;
       --text-muted: #94a3b8;
       --text-dim: #64748b;
 
@@ -38,10 +39,45 @@
       --accent-rose: #fb7185;
       --accent-slate: #94a3b8;
 
+      --code-text: #e2e8f0;
+      --code-kw: #c084fc;
+      --code-fn: #38bdf8;
+      --code-str: #34d399;
+      --code-num: #fbbf24;
+      --code-cm: #64748b;
+      --code-var: #f8fafc;
+
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --radius: 12px;
       --radius-sm: 8px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #dbe4ef;
+      --text: #1e293b;
+      --text-strong: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+
+      --accent-sky: #0284c7;
+      --accent-violet: #7c3aed;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --accent-slate: #475569;
+
+      --code-text: #0f172a;
+      --code-kw: #7c3aed;
+      --code-fn: #0369a1;
+      --code-str: #047857;
+      --code-num: #b45309;
+      --code-cm: #64748b;
+      --code-var: #0f172a;
     }
 
     * {
@@ -61,6 +97,11 @@
       line-height: 1.65;
       padding: 2rem 1.25rem 4rem;
       -webkit-font-smoothing: antialiased;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    body.no-scroll {
+      overflow: hidden;
     }
 
     .container {
@@ -86,7 +127,7 @@
       gap: 0.6rem;
       font-weight: 700;
       font-size: 0.95rem;
-      color: var(--text);
+      color: var(--text-strong);
     }
 
     .brand-dot {
@@ -94,7 +135,7 @@
       height: 10px;
       border-radius: 50%;
       background: var(--accent-sky);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--accent-sky) 60%, transparent);
     }
 
     .meta-badges {
@@ -119,8 +160,29 @@
 
     .pill-verified {
       color: var(--accent-emerald);
-      border-color: rgba(52, 211, 153, 0.35);
-      background: rgba(52, 211, 153, 0.08);
+      border-color: color-mix(in srgb, var(--accent-emerald) 38%, transparent);
+      background: color-mix(in srgb, var(--accent-emerald) 10%, transparent);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent-sky);
+      background: color-mix(in srgb, var(--accent-sky) 12%, var(--surface));
     }
 
     .hero {
@@ -131,7 +193,7 @@
       font-size: clamp(1.65rem, 3vw, 2.2rem);
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #f8fafc;
+      color: var(--text-strong);
       margin-bottom: 0.45rem;
     }
 
@@ -152,7 +214,7 @@
       gap: 0.6rem;
       font-size: 1.25rem;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--text-strong);
       margin-bottom: 1rem;
     }
 
@@ -165,16 +227,20 @@
       border-radius: 8px;
       font-size: 0.85rem;
       font-weight: 700;
-      background: rgba(56, 189, 248, 0.14);
+      background: color-mix(in srgb, var(--accent-sky) 14%, transparent);
       color: var(--accent-sky);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid color-mix(in srgb, var(--accent-sky) 35%, transparent);
       flex-shrink: 0;
     }
 
     /* Analogy box */
     .analogy-box {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(167, 139, 250, 0.06));
-      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--accent-sky) 10%, var(--surface)),
+        color-mix(in srgb, var(--accent-violet) 7%, var(--surface))
+      );
+      border: 1px solid color-mix(in srgb, var(--accent-sky) 35%, transparent);
       border-radius: var(--radius);
       padding: 1.15rem 1.35rem;
       margin-bottom: 1.25rem;
@@ -221,7 +287,7 @@
 
     .folder-card h3 {
       font-size: 0.98rem;
-      color: #f8fafc;
+      color: var(--text-strong);
       margin-top: 0.15rem;
     }
 
@@ -259,7 +325,7 @@
     }
 
     .origin-box strong {
-      color: #f8fafc;
+      color: var(--text-strong);
     }
 
     .origin-box code,
@@ -277,14 +343,24 @@
       border: 1px solid var(--border);
     }
 
-    /* Diagram section & interactive tracing */
+    /* Diagram section, interactive tracing, zoom & fullscreen */
     .diagram-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1rem 1.25rem 1.25rem;
-      overflow-x: auto;
       margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .diagram-card.is-fullscreen {
+      position: fixed;
+      inset: 1rem;
+      z-index: 9999;
+      margin: 0;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+      border-color: var(--accent-sky);
     }
 
     .trace-toolbar {
@@ -298,6 +374,7 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.83rem;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .trace-status {
@@ -316,13 +393,44 @@
 
     .diagram-card.is-tracing .trace-dot {
       background: var(--accent-sky);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--accent-sky) 70%, transparent);
     }
 
     .trace-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .zoom-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.28rem 0.55rem;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .zoom-btn + .zoom-btn {
+      border-left: 1px solid var(--border-soft);
+    }
+
+    .zoom-btn:hover {
+      background: color-mix(in srgb, var(--accent-sky) 15%, transparent);
+      color: var(--accent-sky);
     }
 
     .trace-btn {
@@ -340,18 +448,64 @@
 
     .trace-btn:hover {
       border-color: var(--accent-sky);
-      background: rgba(56, 189, 248, 0.12);
+      background: color-mix(in srgb, var(--accent-sky) 14%, transparent);
     }
 
     .trace-btn[hidden] {
       display: none;
     }
 
+    .svg-viewport {
+      overflow: auto;
+      position: relative;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .svg-viewport.can-pan {
+      cursor: grab;
+    }
+
+    .svg-viewport.is-panning {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .svg-stage {
+      transform-origin: center center;
+      transition: transform 140ms ease;
+      display: inline-block;
+    }
+
+    .svg-viewport.is-panning .svg-stage {
+      transition: none;
+    }
+
     .diagram-card svg {
       display: block;
-      margin: 0 auto;
       max-width: 100%;
       height: auto;
+    }
+
+    /* Light-mode SVG readability adaptation */
+    html[data-theme="light"] .diagram-card svg .svg-node rect {
+      fill: #ffffff;
+    }
+
+    html[data-theme="light"] .diagram-card svg text[fill="#e2e8f0"],
+    html[data-theme="light"] .diagram-card svg text[fill="#cbd5e1"] {
+      fill: #0f172a;
+    }
+
+    html[data-theme="light"] .diagram-card svg text[fill="#94a3b8"] {
+      fill: #475569;
     }
 
     .diagram-card svg .svg-node {
@@ -383,8 +537,8 @@
     }
 
     .golden-rule {
-      background: rgba(167, 139, 250, 0.09);
-      border: 1px solid rgba(167, 139, 250, 0.35);
+      background: color-mix(in srgb, var(--accent-violet) 10%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent-violet) 35%, transparent);
       border-radius: var(--radius);
       padding: 1rem 1.25rem;
       font-size: 0.93rem;
@@ -415,7 +569,7 @@
       border-radius: var(--radius);
       padding: 1.1rem 1.25rem;
       cursor: pointer;
-      transition: border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease, transform 150ms ease;
+      transition: border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
     }
 
     .step-card:hover {
@@ -428,7 +582,7 @@
 
     .steps-list.is-tracing .step-card.is-active {
       opacity: 1;
-      box-shadow: 0 0 0 2px var(--layer-color, var(--accent-sky)), 0 10px 26px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 2px var(--layer-color, var(--accent-sky)), 0 10px 26px rgba(0, 0, 0, 0.25);
     }
 
     .step-header {
@@ -463,14 +617,7 @@
 
     .step-header h3 {
       font-size: 1rem;
-      color: #f8fafc;
-    }
-
-    .step-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
+      color: var(--text-strong);
     }
 
     .file-badge {
@@ -498,17 +645,17 @@
       font-family: var(--font-mono);
       font-size: 0.83rem;
       line-height: 1.55;
-      color: #e2e8f0;
+      color: var(--code-text);
       cursor: text;
     }
 
     /* Syntax highlight helpers */
-    .kw  { color: #c084fc; font-weight: 600; }
-    .fn  { color: #38bdf8; }
-    .str { color: #34d399; }
-    .num { color: #fbbf24; }
-    .cm  { color: #64748b; font-style: italic; }
-    .var { color: #f8fafc; }
+    .kw  { color: var(--code-kw); font-weight: 600; }
+    .fn  { color: var(--code-fn); }
+    .str { color: var(--code-str); }
+    .num { color: var(--code-num); }
+    .cm  { color: var(--code-cm); font-style: italic; }
+    .var { color: var(--code-var); }
 
     .step-arrow {
       text-align: center;
@@ -535,7 +682,7 @@
 
     .other-flow-item h3 {
       font-size: 0.95rem;
-      color: #f8fafc;
+      color: var(--text-strong);
       margin-bottom: 0.3rem;
     }
 
@@ -572,6 +719,26 @@
     @media (max-width: 640px) {
       body { padding: 1.25rem 0.9rem 3rem; }
       .step-header { flex-direction: column; align-items: flex-start; }
+      .diagram-card.is-fullscreen { inset: 0.4rem; }
+    }
+
+    @media print {
+      :root {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-alt: #f8fafc;
+        --border: #cbd5e1;
+        --border-soft: #cbd5e1;
+        --text: #0f172a;
+        --text-strong: #0f172a;
+        --text-muted: #334155;
+        --text-dim: #475569;
+        --code-text: #0f172a;
+      }
+      .theme-btn,
+      .trace-actions { display: none !important; }
+      .diagram-card svg .svg-node rect { fill: #ffffff; }
+      .step-card, .folder-card, .diagram-card { break-inside: avoid; }
     }
   </style>
 </head>
@@ -583,9 +750,10 @@
         <span>Code Explainer</span>
       </div>
       <div class="meta-badges">
-        <span class="pill">v1.3.0</span>
+        <span class="pill">v1.4.0</span>
         <span class="pill">{{GENERATED_AT}}</span>
         <span class="pill pill-verified">{{FACT_CHECK_BADGE}}</span>
+        <button type="button" class="theme-btn" id="theme-toggle-btn" aria-label="Alternar tema claro e escuro">☀️ Tema Claro</button>
       </div>
     </header>
 
@@ -629,10 +797,20 @@
           </div>
           <div class="trace-actions">
             <button type="button" class="trace-btn" id="trace-jump-btn" hidden>Ver no diagrama ↑</button>
-            <button type="button" class="trace-btn" id="trace-clear-btn" hidden>Limpar destaque (Esc)</button>
+            <button type="button" class="trace-btn" id="trace-clear-btn" hidden>Limpar destaque</button>
+            <div class="zoom-group" aria-label="Controles de zoom do diagrama">
+              <button type="button" class="zoom-btn" id="zoom-out-btn" title="Diminuir zoom">−</button>
+              <button type="button" class="zoom-btn" id="zoom-reset-btn" title="Resetar zoom">100%</button>
+              <button type="button" class="zoom-btn" id="zoom-in-btn" title="Aumentar zoom">+</button>
+            </div>
+            <button type="button" class="trace-btn" id="fullscreen-btn" title="Expandir diagrama em tela cheia">⛶ Expandir</button>
           </div>
         </div>
-        {{SVG_DIAGRAM_HTML}}
+        <div class="svg-viewport" id="svg-viewport">
+          <div class="svg-stage" id="svg-stage">
+            {{SVG_DIAGRAM_HTML}}
+          </div>
+        </div>
       </div>
 
       <div class="golden-rule">
@@ -677,6 +855,32 @@
 
   <script>
     (() => {
+      // 1. Toggle Tema Claro / Escuro
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById("theme-toggle-btn");
+      const THEME_KEY = "code-explainer-theme";
+
+      function applyTheme(theme) {
+        const next = theme === "light" ? "light" : "dark";
+        htmlEl.dataset.theme = next;
+        if (themeBtn) {
+          themeBtn.textContent = next === "light" ? "🌙 Tema Escuro" : "☀️ Tema Claro";
+        }
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      }
+
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "light" || saved === "dark") applyTheme(saved);
+      } catch (_) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          applyTheme(htmlEl.dataset.theme === "light" ? "dark" : "light");
+        });
+      }
+
+      // 2. Rastreamento interativo SVG + Passos
       const diagramCard = document.getElementById("diagram-card");
       const stepsList = document.getElementById("steps-list");
       const traceLabel = document.getElementById("trace-label");
@@ -689,7 +893,7 @@
       const stepCards = Array.from(stepsList.querySelectorAll(".step-card[data-step]"));
       const defaultHint = traceLabel ? traceLabel.textContent : "";
 
-      let pinned = null; // { type: "layer" | "step", id: string }
+      let pinned = null;
 
       function resetHighlights() {
         diagramCard.classList.remove("is-tracing");
@@ -775,7 +979,6 @@
           }
         });
 
-        // Fallback: if no edge declared data-steps, highlight edges touching the step's layer
         if (matchedEdges === 0 && layerId) {
           edges.forEach((edge) => {
             if (edge.dataset.from === layerId || edge.dataset.to === layerId) {
@@ -797,7 +1000,8 @@
         node.addEventListener("mouseleave", () => {
           if (!pinned) resetHighlights();
         });
-        node.addEventListener("click", () => {
+        node.addEventListener("click", (ev) => {
+          ev.stopPropagation();
           if (pinned && pinned.type === "layer" && pinned.id === layerId) {
             pinned = null;
             resetHighlights();
@@ -835,8 +1039,92 @@
         });
       }
 
+      // 3. Zoom, Pan e Tela Cheia do Diagrama SVG
+      const viewport = document.getElementById("svg-viewport");
+      const stage = document.getElementById("svg-stage");
+      const zoomInBtn = document.getElementById("zoom-in-btn");
+      const zoomOutBtn = document.getElementById("zoom-out-btn");
+      const zoomResetBtn = document.getElementById("zoom-reset-btn");
+      const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+      let scale = 1;
+      let panX = 0;
+      let panY = 0;
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      function applyTransform() {
+        if (!stage) return;
+        stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round(scale * 100)}%`;
+        if (viewport) viewport.classList.toggle("can-pan", scale > 1);
+      }
+
+      function setZoom(next) {
+        scale = Math.min(3, Math.max(0.5, Math.round(next * 100) / 100));
+        if (scale <= 1) {
+          panX = 0;
+          panY = 0;
+        }
+        applyTransform();
+      }
+
+      function setFullscreen(active) {
+        diagramCard.classList.toggle("is-fullscreen", active);
+        document.body.classList.toggle("no-scroll", active);
+        if (fullscreenBtn) {
+          fullscreenBtn.textContent = active ? "✕ Fechar (Esc)" : "⛶ Expandir";
+        }
+        if (!active) {
+          setZoom(1);
+        }
+      }
+
+      if (zoomInBtn) zoomInBtn.addEventListener("click", () => setZoom(scale + 0.2));
+      if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => setZoom(scale - 0.2));
+      if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => setZoom(1));
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener("click", () => {
+          setFullscreen(!diagramCard.classList.contains("is-fullscreen"));
+        });
+      }
+
+      if (viewport) {
+        viewport.addEventListener("wheel", (ev) => {
+          if (ev.ctrlKey || diagramCard.classList.contains("is-fullscreen")) {
+            ev.preventDefault();
+            setZoom(scale + (ev.deltaY < 0 ? 0.15 : -0.15));
+          }
+        }, { passive: false });
+
+        viewport.addEventListener("mousedown", (ev) => {
+          if (scale <= 1 || (ev.target && ev.target.closest(".svg-node"))) return;
+          dragging = true;
+          startX = ev.clientX - panX;
+          startY = ev.clientY - panY;
+          viewport.classList.add("is-panning");
+        });
+
+        window.addEventListener("mousemove", (ev) => {
+          if (!dragging) return;
+          panX = ev.clientX - startX;
+          panY = ev.clientY - startY;
+          applyTransform();
+        });
+
+        window.addEventListener("mouseup", () => {
+          if (!dragging) return;
+          dragging = false;
+          viewport.classList.remove("is-panning");
+        });
+      }
+
       document.addEventListener("keydown", (ev) => {
-        if (ev.key === "Escape" && pinned) {
+        if (ev.key !== "Escape") return;
+        if (diagramCard.classList.contains("is-fullscreen")) {
+          setFullscreen(false);
+        } else if (pinned) {
           pinned = null;
           resetHighlights();
         }
