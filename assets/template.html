@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Code Explainer — {{PROJECT_NAME}}</title>
   <!--
-    Template base autocontido da skill code-explainer (v1.2.0).
+    Template base autocontido da skill code-explainer (v1.3.0).
     Zero CDNs externas. Substitua todos os placeholders delimitados por chaves duplas antes de abrir:
       - PROJECT_NAME       Nome curto do projeto
       - PROJECT_SUBTITLE   Resumo de 1 linha do que o projeto faz
@@ -14,10 +14,10 @@
       - ANALOGY_HTML       Bloco de texto da analogia do mundo real
       - FOLDER_CARDS_HTML  Cards .folder-card (.layer-entry, .layer-core, .layer-modules, .layer-adapters, .layer-ui, .layer-aux)
       - FOLDER_ORIGIN_HTML Explicação do que é manual vs. gerado automaticamente
-      - SVG_DIAGRAM_HTML   Elemento <svg ...>...</svg> inline
+      - SVG_DIAGRAM_HTML   Elemento <svg ...> inline com grupos .svg-node[data-layer] e .svg-edge[data-from][data-to][data-steps]
       - GOLDEN_RULE_HTML   Regra de ouro das ligações / dependências
       - FLOW_TITLE         Título concreto do fluxo principal
-      - FLOW_STEPS_HTML    Sequência de .step-card intercalados com <div class="step-arrow">▼</div>
+      - FLOW_STEPS_HTML    Sequência de .step-card[data-step][data-layer] intercalados com <div class="step-arrow">▼</div>
       - OTHER_FLOWS_HTML   Lista de 3 a 5 itens .other-flow-item
   -->
   <style>
@@ -48,6 +48,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -198,6 +202,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
+      transition: border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
     }
 
     .folder-badge {
@@ -257,7 +262,12 @@
       color: #f8fafc;
     }
 
-    .origin-box code {
+    .origin-box code,
+    .analogy-box code,
+    .golden-rule code,
+    .step-desc code,
+    .folder-card code,
+    .other-flow-item code {
       font-family: var(--font-mono);
       font-size: 0.84em;
       background: var(--surface-alt);
@@ -267,14 +277,74 @@
       border: 1px solid var(--border);
     }
 
-    /* Diagram section */
+    /* Diagram section & interactive tracing */
     .diagram-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.25rem;
+      padding: 1rem 1.25rem 1.25rem;
       overflow-x: auto;
       margin-bottom: 1rem;
+    }
+
+    .trace-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-bottom: 0.8rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .trace-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .trace-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .diagram-card.is-tracing .trace-dot {
+      background: var(--accent-sky);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+    }
+
+    .trace-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .trace-btn {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.28rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .trace-btn:hover {
+      border-color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .trace-btn[hidden] {
+      display: none;
     }
 
     .diagram-card svg {
@@ -282,6 +352,34 @@
       margin: 0 auto;
       max-width: 100%;
       height: auto;
+    }
+
+    .diagram-card svg .svg-node {
+      cursor: pointer;
+      transition: opacity 180ms ease, filter 180ms ease;
+    }
+
+    .diagram-card svg .svg-edge {
+      transition: opacity 180ms ease, filter 180ms ease;
+    }
+
+    .diagram-card.is-tracing svg .svg-node,
+    .diagram-card.is-tracing svg .svg-edge {
+      opacity: 0.18;
+    }
+
+    .diagram-card.is-tracing svg .svg-node.is-neighbor {
+      opacity: 0.72;
+    }
+
+    .diagram-card.is-tracing svg .svg-node.is-active {
+      opacity: 1;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+    }
+
+    .diagram-card.is-tracing svg .svg-edge.is-active {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.45));
     }
 
     .golden-rule {
@@ -316,6 +414,21 @@
       border-left: 4px solid var(--layer-color, var(--accent-sky));
       border-radius: var(--radius);
       padding: 1.1rem 1.25rem;
+      cursor: pointer;
+      transition: border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease, transform 150ms ease;
+    }
+
+    .step-card:hover {
+      border-color: color-mix(in srgb, var(--layer-color, var(--accent-sky)) 55%, var(--border));
+    }
+
+    .steps-list.is-tracing .step-card {
+      opacity: 0.45;
+    }
+
+    .steps-list.is-tracing .step-card.is-active {
+      opacity: 1;
+      box-shadow: 0 0 0 2px var(--layer-color, var(--accent-sky)), 0 10px 26px rgba(0, 0, 0, 0.35);
     }
 
     .step-header {
@@ -353,6 +466,13 @@
       color: #f8fafc;
     }
 
+    .step-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
     .file-badge {
       font-family: var(--font-mono);
       font-size: 0.78rem;
@@ -379,6 +499,7 @@
       font-size: 0.83rem;
       line-height: 1.55;
       color: #e2e8f0;
+      cursor: text;
     }
 
     /* Syntax highlight helpers */
@@ -462,7 +583,7 @@
         <span>Code Explainer</span>
       </div>
       <div class="meta-badges">
-        <span class="pill">v1.2.0</span>
+        <span class="pill">v1.3.0</span>
         <span class="pill">{{GENERATED_AT}}</span>
         <span class="pill pill-verified">{{FACT_CHECK_BADGE}}</span>
       </div>
@@ -500,7 +621,17 @@
         Diagrama Visual das Camadas e Ligações
       </h2>
 
-      <div class="diagram-card">
+      <div class="diagram-card" id="diagram-card">
+        <div class="trace-toolbar">
+          <div class="trace-status">
+            <span class="trace-dot" aria-hidden="true"></span>
+            <span id="trace-label">Passe o mouse em uma camada ou clique em um passo do fluxo para rastrear o caminho.</span>
+          </div>
+          <div class="trace-actions">
+            <button type="button" class="trace-btn" id="trace-jump-btn" hidden>Ver no diagrama ↑</button>
+            <button type="button" class="trace-btn" id="trace-clear-btn" hidden>Limpar destaque (Esc)</button>
+          </div>
+        </div>
         {{SVG_DIAGRAM_HTML}}
       </div>
 
@@ -517,7 +648,7 @@
       </h2>
       <p class="flow-subtitle">{{FLOW_TITLE}}</p>
 
-      <div class="steps-list">
+      <div class="steps-list" id="steps-list">
         {{FLOW_STEPS_HTML}}
       </div>
     </section>
@@ -543,5 +674,174 @@
       <span>{{FACT_CHECK_BADGE}}</span>
     </footer>
   </div>
+
+  <script>
+    (() => {
+      const diagramCard = document.getElementById("diagram-card");
+      const stepsList = document.getElementById("steps-list");
+      const traceLabel = document.getElementById("trace-label");
+      const clearBtn = document.getElementById("trace-clear-btn");
+      const jumpBtn = document.getElementById("trace-jump-btn");
+      if (!diagramCard || !stepsList) return;
+
+      const nodes = Array.from(diagramCard.querySelectorAll(".svg-node[data-layer]"));
+      const edges = Array.from(diagramCard.querySelectorAll(".svg-edge"));
+      const stepCards = Array.from(stepsList.querySelectorAll(".step-card[data-step]"));
+      const defaultHint = traceLabel ? traceLabel.textContent : "";
+
+      let pinned = null; // { type: "layer" | "step", id: string }
+
+      function resetHighlights() {
+        diagramCard.classList.remove("is-tracing");
+        stepsList.classList.remove("is-tracing");
+        nodes.forEach((n) => n.classList.remove("is-active", "is-neighbor"));
+        edges.forEach((e) => e.classList.remove("is-active"));
+        stepCards.forEach((s) => s.classList.remove("is-active"));
+        if (traceLabel) traceLabel.textContent = defaultHint;
+        if (clearBtn) clearBtn.hidden = true;
+        if (jumpBtn) jumpBtn.hidden = true;
+      }
+
+      function highlightLayer(layerId, isPinned) {
+        resetHighlights();
+        diagramCard.classList.add("is-tracing");
+
+        const activeNode = nodes.find((n) => n.dataset.layer === layerId);
+        if (activeNode) activeNode.classList.add("is-active");
+
+        const neighbors = new Set();
+        edges.forEach((edge) => {
+          const from = edge.dataset.from || "";
+          const to = edge.dataset.to || "";
+          if (from === layerId || to === layerId) {
+            edge.classList.add("is-active");
+            if (from && from !== layerId) neighbors.add(from);
+            if (to && to !== layerId) neighbors.add(to);
+          }
+        });
+
+        nodes.forEach((n) => {
+          if (neighbors.has(n.dataset.layer)) n.classList.add("is-neighbor");
+        });
+
+        const matchingSteps = stepCards.filter((s) => {
+          const targets = (s.dataset.targets || "").split(",").map((x) => x.trim()).filter(Boolean);
+          return s.dataset.layer === layerId || targets.includes(layerId);
+        });
+        if (matchingSteps.length > 0) {
+          stepsList.classList.add("is-tracing");
+          matchingSteps.forEach((s) => s.classList.add("is-active"));
+        }
+
+        if (traceLabel) {
+          const prefix = isPinned ? "Camada fixada" : "Rastreando camada";
+          traceLabel.textContent = `${prefix}: ${layerId} (${matchingSteps.length} passo${matchingSteps.length === 1 ? "" : "s"} relacionado${matchingSteps.length === 1 ? "" : "s"})`;
+        }
+        if (clearBtn) clearBtn.hidden = !isPinned;
+      }
+
+      function highlightStep(stepCard) {
+        resetHighlights();
+        const stepId = stepCard.dataset.step;
+        const layerId = stepCard.dataset.layer || "";
+        const targets = (stepCard.dataset.targets || "").split(",").map((x) => x.trim()).filter(Boolean);
+        const titleEl = stepCard.querySelector("h3");
+        const title = titleEl ? titleEl.textContent.trim() : `Passo ${stepId}`;
+
+        diagramCard.classList.add("is-tracing");
+        stepsList.classList.add("is-tracing");
+        stepCard.classList.add("is-active");
+
+        const activeLayers = new Set([layerId, ...targets].filter(Boolean));
+        nodes.forEach((n) => {
+          if (n.dataset.layer === layerId) {
+            n.classList.add("is-active");
+          } else if (targets.includes(n.dataset.layer)) {
+            n.classList.add("is-neighbor");
+          }
+        });
+
+        let matchedEdges = 0;
+        edges.forEach((edge) => {
+          const stepList = (edge.dataset.steps || "").split(",").map((x) => x.trim()).filter(Boolean);
+          const byStep = stepList.includes(stepId);
+          const byLayers =
+            !stepList.length &&
+            activeLayers.has(edge.dataset.from || "") &&
+            activeLayers.has(edge.dataset.to || "");
+          if (byStep || byLayers) {
+            edge.classList.add("is-active");
+            matchedEdges++;
+          }
+        });
+
+        // Fallback: if no edge declared data-steps, highlight edges touching the step's layer
+        if (matchedEdges === 0 && layerId) {
+          edges.forEach((edge) => {
+            if (edge.dataset.from === layerId || edge.dataset.to === layerId) {
+              edge.classList.add("is-active");
+            }
+          });
+        }
+
+        if (traceLabel) traceLabel.textContent = `Passo ${stepId} fixado: ${title}`;
+        if (clearBtn) clearBtn.hidden = false;
+        if (jumpBtn) jumpBtn.hidden = false;
+      }
+
+      nodes.forEach((node) => {
+        const layerId = node.dataset.layer;
+        node.addEventListener("mouseenter", () => {
+          if (!pinned) highlightLayer(layerId, false);
+        });
+        node.addEventListener("mouseleave", () => {
+          if (!pinned) resetHighlights();
+        });
+        node.addEventListener("click", () => {
+          if (pinned && pinned.type === "layer" && pinned.id === layerId) {
+            pinned = null;
+            resetHighlights();
+          } else {
+            pinned = { type: "layer", id: layerId };
+            highlightLayer(layerId, true);
+          }
+        });
+      });
+
+      stepCards.forEach((card) => {
+        card.addEventListener("click", (ev) => {
+          if (ev.target && ev.target.closest("pre")) return;
+          const stepId = card.dataset.step;
+          if (pinned && pinned.type === "step" && pinned.id === stepId) {
+            pinned = null;
+            resetHighlights();
+          } else {
+            pinned = { type: "step", id: stepId };
+            highlightStep(card);
+          }
+        });
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          pinned = null;
+          resetHighlights();
+        });
+      }
+
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => {
+          diagramCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && pinned) {
+          pinned = null;
+          resetHighlights();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
