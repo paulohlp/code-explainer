@@ -5,21 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Code Explainer — {{PROJECT_NAME}}</title>
   <!--
-    Template base autocontido da skill code-explainer (v1.6.0).
+    Template base autocontido da skill code-explainer (v2.0.0).
     Zero CDNs externas. Substitua todos os placeholders delimitados por chaves duplas antes de abrir:
       - PROJECT_NAME          Nome curto do projeto
       - PROJECT_SUBTITLE      Resumo direto de 1 linha do que o projeto faz
       - PROJECT_OVERVIEW_HTML Bloco didático "O que é este projeto e para que serve" (propósito real, como o usuário usa no dia a dia e principais recursos)
+      - MODE_BADGE            Modo usado (ex.: Modo Didático ou Modo Raio-X)
       - GENERATED_AT          Data/hora da geração (ex.: 2026-12-13)
-      - FACT_CHECK_BADGE   Resumo do fact-check (ex.: Fact-check OK · 5/5 referências válidas)
-      - ANALOGY_HTML       Bloco de texto da analogia do mundo real
-      - FOLDER_CARDS_HTML  Cards .folder-card (.layer-entry, .layer-core, .layer-modules, .layer-adapters, .layer-ui, .layer-aux)
-      - FOLDER_ORIGIN_HTML Explicação do que é manual vs. gerado automaticamente
-      - SVG_DIAGRAM_HTML   Diagrama SVG inline com grupos .svg-node[data-layer] e .svg-edge[data-from][data-to][data-steps]
-      - GOLDEN_RULE_HTML   Regra de ouro das ligações / dependências
-      - FLOW_TITLE         Título concreto do fluxo principal
-      - FLOW_STEPS_HTML    Sequência de .step-card[data-step][data-layer] intercalados com <div class="step-arrow">▼</div>
-      - OTHER_FLOWS_HTML   Lista de 3 a 5 itens .other-flow-item
+      - FACT_CHECK_BADGE      Resumo do fact-check (ex.: Fact-check OK · 5/5 referências válidas)
+      - ANALOGY_HTML          Bloco de texto da analogia do mundo real
+      - FOLDER_CARDS_HTML     Cards .folder-card (.layer-entry, .layer-core, .layer-modules, .layer-adapters, .layer-ui, .layer-aux)
+      - FOLDER_ORIGIN_HTML    Explicação do que é manual vs. gerado automaticamente
+      - SVG_DIAGRAM_HTML      Diagrama SVG inline com grupos .svg-node[data-layer] e .svg-edge[data-from][data-to][data-steps]
+      - GOLDEN_RULE_HTML      Regra de ouro das ligações / dependências
+      - FLOW_TITLE            Título concreto do fluxo principal
+      - FLOW_STEPS_HTML       Sequência de .step-card[data-step][data-layer] intercalados com <div class="step-arrow">▼</div>
+      - GLOSSARY_HTML         Cards .glossary-item traduzindo termos técnicos do projeto (use .term[data-def] no texto para tooltips)
+      - CRITIC_SECTION_HTML   Opcional (vazio no Modo Didático; <section id="raio-x">...</section> no Modo Crítica / Raio-X)
+      - OTHER_FLOWS_HTML      Lista de 3 a 5 itens .other-flow-item
   -->
   <style>
     :root {
@@ -375,7 +378,7 @@
     /* Folder cards */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1rem;
       margin-bottom: 1.25rem;
     }
@@ -389,6 +392,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
+      min-width: 0;
       transition: border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
     }
 
@@ -396,6 +400,8 @@
       display: inline-flex;
       align-items: center;
       width: fit-content;
+      max-width: 100%;
+      overflow-wrap: anywhere;
       font-family: var(--font-mono);
       font-size: 0.82rem;
       font-weight: 700;
@@ -797,6 +803,159 @@
       user-select: none;
     }
 
+    /* Glossary & interactive tooltips */
+    .term {
+      border-bottom: 1.5px dotted var(--accent-sky);
+      color: var(--text-strong);
+      cursor: help;
+      font-weight: 500;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    .term:focus-visible {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+
+    .term-tooltip {
+      position: fixed;
+      z-index: 10000;
+      max-width: 320px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--accent-sky);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+
+    .term-tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .term-tooltip strong {
+      display: block;
+      color: var(--accent-sky);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .glossary-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .glossary-search {
+      width: min(320px, 100%);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .glossary-search:focus {
+      border-color: var(--accent-sky);
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .glossary-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.05rem;
+    }
+
+    .glossary-item[hidden] {
+      display: none;
+    }
+
+    .glossary-term {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-sky);
+      margin-bottom: 0.3rem;
+    }
+
+    .glossary-def {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    /* Optional Critic / Raio-X section */
+    .critic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .critic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--sev-color, var(--accent-amber));
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .critic-card.sev-high { --sev-color: var(--accent-rose); }
+    .critic-card.sev-med  { --sev-color: var(--accent-amber); }
+    .critic-card.sev-low  { --sev-color: var(--accent-sky); }
+
+    .critic-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .sev-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      color: var(--sev-color, var(--accent-amber));
+      background: color-mix(in srgb, var(--sev-color, var(--accent-amber)) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--sev-color, var(--accent-amber)) 38%, transparent);
+    }
+
+    .critic-card h3 {
+      font-size: 0.96rem;
+      color: var(--text-strong);
+    }
+
+    .critic-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
     /* Other flows */
     .other-flows-grid {
       display: grid;
@@ -908,7 +1067,9 @@
       .page-layout { display: block; }
       .toc-sidebar,
       .theme-btn,
-      .trace-actions { display: none !important; }
+      .trace-actions,
+      .glossary-search,
+      .term-tooltip { display: none !important; }
       .diagram-card svg .svg-node rect { fill: #ffffff; }
       .step-card, .folder-card, .diagram-card { break-inside: avoid; }
     }
@@ -923,7 +1084,9 @@
         <a class="toc-link" href="#estrutura">1. Como é dividido</a>
         <a class="toc-link" href="#diagrama">2. Diagrama Visual</a>
         <a class="toc-link" href="#fluxo">3. Fluxo no Código</a>
-        <a class="toc-link" href="#outros-fluxos">4. Outros Fluxos</a>
+        <a class="toc-link" href="#glossario">4. Glossário</a>
+        <a class="toc-link" href="#raio-x">Raio-X / Crítica</a>
+        <a class="toc-link" href="#outros-fluxos">5. Outros Fluxos</a>
       </nav>
     </aside>
 
@@ -934,7 +1097,8 @@
           <span>Code Explainer</span>
         </div>
         <div class="meta-badges">
-          <span class="pill">v1.6.0</span>
+          <span class="pill">v2.0.0</span>
+          <span class="pill">{{MODE_BADGE}}</span>
           <span class="pill">{{GENERATED_AT}}</span>
           <span class="pill pill-verified">{{FACT_CHECK_BADGE}}</span>
           <button type="button" class="theme-btn" id="theme-toggle-btn" aria-label="Alternar tema claro e escuro">☀️ Tema Claro</button>
@@ -1018,10 +1182,30 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 4 -->
-    <section id="outros-fluxos">
+    <!-- SEÇÃO 4: GLOSSÁRIO -->
+    <section id="glossario">
       <h2 class="section-title">
         <span class="section-num">4</span>
+        Glossário Didático do Projeto
+      </h2>
+
+      <div class="glossary-toolbar">
+        <span style="font-size: 0.9rem; color: var(--text-muted);">Termos técnicos encontrados neste repositório traduzidos para português simples (passe o mouse nos termos sublinhados ao longo do texto).</span>
+        <input type="search" class="glossary-search" id="glossary-search" placeholder="Filtrar termo..." aria-label="Filtrar termos do glossário" />
+      </div>
+
+      <div class="glossary-grid" id="glossary-grid">
+        {{GLOSSARY_HTML}}
+      </div>
+    </section>
+
+    <!-- SEÇÃO OPCIONAL: MODO CRÍTICA / RAIO-X -->
+    {{CRITIC_SECTION_HTML}}
+
+    <!-- SEÇÃO 5: OUTROS FLUXOS -->
+    <section id="outros-fluxos">
+      <h2 class="section-title">
+        <span class="section-num">5</span>
         Outros Fluxos que Você Pode Explorar
       </h2>
 
@@ -1040,6 +1224,8 @@
       </footer>
     </div>
   </div>
+
+  <div id="term-tooltip" class="term-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script>
     (() => {
@@ -1352,6 +1538,61 @@
           resetHighlights();
         }
       });
+
+      // 4. Tooltips de termos técnicos (.term[data-def]) + filtro do Glossário
+      const tooltip = document.getElementById("term-tooltip");
+      const terms = Array.from(document.querySelectorAll(".term[data-def]"));
+
+      function showTooltip(el) {
+        if (!tooltip) return;
+        const label = el.textContent.trim();
+        const def = el.dataset.def || "";
+        if (!def) return;
+        tooltip.innerHTML = "";
+        const title = document.createElement("strong");
+        title.textContent = label;
+        const body = document.createElement("span");
+        body.textContent = def;
+        tooltip.appendChild(title);
+        tooltip.appendChild(body);
+        tooltip.classList.add("is-visible");
+        tooltip.setAttribute("aria-hidden", "false");
+
+        const rect = el.getBoundingClientRect();
+        const tipRect = tooltip.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        left = Math.max(12, Math.min(window.innerWidth - tipRect.width - 12, left));
+        let top = rect.top - tipRect.height - 10;
+        if (top < 12) top = rect.bottom + 10;
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      }
+
+      function hideTooltip() {
+        if (!tooltip) return;
+        tooltip.classList.remove("is-visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+
+      terms.forEach((el) => {
+        el.addEventListener("mouseenter", () => showTooltip(el));
+        el.addEventListener("mouseleave", hideTooltip);
+        el.addEventListener("focus", () => showTooltip(el));
+        el.addEventListener("blur", hideTooltip);
+      });
+      window.addEventListener("scroll", hideTooltip, { passive: true });
+
+      const glossarySearch = document.getElementById("glossary-search");
+      const glossaryItems = Array.from(document.querySelectorAll("#glossary-grid .glossary-item"));
+      if (glossarySearch && glossaryItems.length > 0) {
+        glossarySearch.addEventListener("input", () => {
+          const q = glossarySearch.value.trim().toLowerCase();
+          glossaryItems.forEach((item) => {
+            const match = !q || item.textContent.toLowerCase().includes(q);
+            item.hidden = !match;
+          });
+        });
+      }
     })();
   </script>
 </body>
