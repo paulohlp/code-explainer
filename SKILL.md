@@ -1,7 +1,7 @@
 ---
 name: code-explainer
-description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida a partir de um template base com explicação em texto (com analogia do mundo real), diagrama visual SVG interativo com rastreamento de caminhos/camadas, passo a passo do fluxo principal no código real (com fact-check automático de arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
-version: "1.3.0"
+description: Explica a arquitetura, estrutura de pastas e fluxos reais de qualquer projeto de software de forma didática para quem está aprendendo, gerando uma página HTML autocontida a partir de um template base com explicação em texto (com analogia do mundo real), diagrama visual SVG interativo (rastreamento de caminhos/camadas, zoom, pan e tela cheia), alternância de tema escuro/claro, passo a passo do fluxo principal no código real (com fact-check automático de arquivos e linhas) e convite para explorar outros fluxos do sistema, abrindo automaticamente no navegador.
+version: "1.4.0"
 created_at: "2026-12-13"
 ---
 
@@ -20,7 +20,7 @@ Ative esta skill sempre que o usuário pedir para:
 
 1. **Zero chute — leia o código real primeiro:** antes de escrever qualquer explicação ou diagrama, inspecione a árvore real de diretórios, o ponto de entrada (`main`/`app`/`index`) e as linhas exatas dos arquivos envolvidos no fluxo principal.
 2. **Linguagem didática e sem jargão solto:** escreva em **português claro**, como para alguém que está aprendendo programação/arquitetura. Sempre que usar um termo técnico (ex.: *callback*, *snapshot*, *adapter*, *event loop*, `.venv`), traduza imediatamente com uma frase simples ou analogia.
-3. **Use o template base (`assets/template.html`):** parta sempre do esqueleto autocontido em `assets/template.html` (CSS/JS inline, tema escuro confortável, classes semânticas por camada, rastreamento interativo no SVG e zero CDN externa) para economizar tokens e garantir consistência visual.
+3. **Use o template base (`assets/template.html`):** parta sempre do esqueleto autocontido em `assets/template.html` (CSS/JS inline, toggle tema escuro/claro + impressão amigável, classes semânticas por camada, rastreamento interativo, zoom/pan/tela cheia no SVG e zero CDN externa) para economizar tokens e garantir consistência visual.
 4. **Tudo dentro do HTML:** o texto didático completo (analogia do mundo real, o que cada pasta faz, por que existe, como as pastas são criadas e qual a regra das ligações) **DEVE estar dentro do próprio HTML gerado**, junto com o diagrama SVG interativo e o passo a passo no código — nunca deixe a explicação só no chat.
 5. **Fact-check obrigatório antes de abrir:** valide **100% dos `arquivo:linhas`** citados no HTML (e o casamento dos `data-layer` entre diagrama e passos) contra os arquivos reais do projeto antes de finalizar e abrir o arquivo no navegador.
 6. **Sempre abra no navegador corretamente:** no Linux, use `setsid -f chromium <caminho_absoluto_do_html> >/dev/null 2>&1` (ou `open` no macOS / `start` no Windows). Nunca use `xdg-open ... &` em subshell.
@@ -58,7 +58,7 @@ O HTML final **deve continuar 100% autocontido** (zero CDN externa) e conter **o
    - **Marcação para rastreamento interativo (obrigatória):**
      - Envolva cada caixa de camada em `<g class="svg-node" data-layer="<id_da_camada>">...</g>` (ex.: `entry`, `adapters`, `core`, `modules`, `web`, `infra`).
      - Envolva cada seta/rótulo de ligação em `<g class="svg-edge" data-from="<camada_origem>" data-to="<camada_destino>" data-steps="1,2">...</g>` (use `data-steps` com os números dos passos do fluxo que passam por aquela seta; deixe omitido ou vazio para ligações estruturais fora do fluxo aberto).
-     - Ao passar o mouse/clicar em uma camada ou clicar em um passo do fluxo, o script do template destaca aquele caminho/setas e esmaece o restante automaticamente.
+     - Ao passar o mouse/clicar em uma camada ou clicar em um passo do fluxo, o script do template destaca aquele caminho/setas e esmaece o restante automaticamente; os controles de zoom (`− / 100% / +`), pan (arrastar quando ampliado), tela cheia (`⛶ Expandir`) e o toggle de tema claro/escuro também já vêm prontos no template.
    - Um banner `.golden-rule` explicando a **regra de ouro das ligações** daquele projeto e por que ela facilita manutenção e testes.
 
 3. **Seção 3 — Fluxo Principal Aberto Passo a Passo no Código Real (`{{FLOW_TITLE}}`, `{{FLOW_STEPS_HTML}}`):**
