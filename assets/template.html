@@ -486,10 +486,11 @@
 
     .trace-toolbar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.75rem;
+      min-height: 42px;
       padding-bottom: 0.8rem;
       margin-bottom: 0.85rem;
       border-bottom: 1px solid var(--border);
@@ -499,9 +500,17 @@
     }
 
     .trace-status {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 0.45rem;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    #trace-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .trace-dot {
@@ -509,6 +518,7 @@
       height: 8px;
       border-radius: 50%;
       background: var(--text-dim);
+      flex-shrink: 0;
       transition: background 180ms ease, box-shadow 180ms ease;
     }
 
@@ -519,9 +529,10 @@
 
     .trace-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       gap: 0.4rem;
+      flex-shrink: 0;
     }
 
     .zoom-group {
@@ -877,6 +888,7 @@
     @media (max-width: 640px) {
       body { padding: 1.25rem 0.9rem 3rem; }
       .step-header { flex-direction: column; align-items: flex-start; }
+      .trace-toolbar { flex-wrap: wrap; }
       .diagram-card.is-fullscreen { inset: 0.4rem; }
     }
 
@@ -968,7 +980,7 @@
         <div class="trace-toolbar">
           <div class="trace-status">
             <span class="trace-dot" aria-hidden="true"></span>
-            <span id="trace-label">Passe o mouse em uma camada ou clique em um passo do fluxo para rastrear o caminho.</span>
+            <span id="trace-label">Passe o mouse em uma camada ou clique em um passo.</span>
           </div>
           <div class="trace-actions">
             <button type="button" class="trace-btn" id="trace-jump-btn" hidden>Ver no diagrama ↑</button>
