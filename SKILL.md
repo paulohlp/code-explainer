@@ -111,7 +111,10 @@ Antes de abrir o HTML ou responder ao usuário, valide o arquivo gerado contra o
        total = len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
        if start < 1 or end < start or end > total:
            errors.append(f"Linhas fora do intervalo ({total} linhas): {ref}")
-   svg_layers = set(re.findall(r"class=\"svg-node\"[^>]*data-layer=\"([^\"]+)\"", html))
+   svg_match = re.search(r"id=\"svg-stage\">\s*(<svg[\s\S]*?</svg>)", html)
+   if not svg_match or "<style>" in svg_match.group(1) or "<body>" in svg_match.group(1):
+       errors.append("SVG ausente ou corrompido dentro de #svg-stage")
+   svg_layers = set(re.findall(r"class=\"svg-node\"[^>]*data-layer=\"([^\"]+)\"", svg_match.group(1) if svg_match else ""))
    step_layers = set(re.findall(r"class=\"step-card[^\"]*\"[^>]*data-layer=\"([^\"]+)\"", html))
    if not svg_layers:
        errors.append("Nenhum .svg-node[data-layer] encontrado no diagrama SVG")
